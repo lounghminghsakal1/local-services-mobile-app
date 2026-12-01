@@ -24,7 +24,7 @@ class AddressesScreen extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () => ref.read(addressesProvider.notifier).refresh(),
         child: addresses.when(
-          loading: () => const LoadingView(),
+          loading: () => const LoadingView.cards(cards: 3),
           error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(addressesProvider)),
           data: (list) {
             if (list.isEmpty) {

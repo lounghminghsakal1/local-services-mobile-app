@@ -7,6 +7,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/service_visuals.dart';
 import '../../../../core/widgets/common.dart';
+import '../../../../core/widgets/skeleton.dart';
 import '../../../addresses/presentation/providers/address_providers.dart';
 import '../../../auth/presentation/providers/auth_controller.dart';
 import '../../../bookings/domain/entities/booking.dart';
@@ -107,7 +108,7 @@ class HomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 18),
               categories.when(
-                loading: () => const SizedBox(height: 240, child: LoadingView()),
+                loading: () => const SkeletonCards(count: 3, padding: EdgeInsets.zero),
                 error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(serviceCategoriesProvider)),
                 data: (list) => GridView.count(
                   crossAxisCount: 3,

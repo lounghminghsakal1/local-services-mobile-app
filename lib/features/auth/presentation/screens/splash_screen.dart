@@ -4,62 +4,40 @@ import '../../../../core/config/env.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../widgets/brand_mark.dart';
 
+/// Shown while the saved session is restored. Same Mist background and centred logo as the
+/// native launch screen, so opening the app is one smooth hand-off instead of a colour flash.
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    Widget ring(double d, {double border = 0.10, bool fill = false}) => Container(
-      width: d,
-      height: d,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: fill ? Colors.white.withValues(alpha: 0.06) : null,
-        border: fill ? null : Border.all(color: Colors.white.withValues(alpha: border)),
-      ),
-    );
-
     return Scaffold(
-      backgroundColor: AppColors.iris,
-      body: Stack(
-        alignment: Alignment.center,
-        children: [
-          ring(560),
-          ring(400, border: 0.14),
-          ring(250, fill: true),
-          Column(
+      backgroundColor: AppColors.mist,
+      body: Center(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 650),
+          curve: Curves.easeOutCubic,
+          builder: (context, t, child) => Opacity(
+            opacity: t,
+            child: Transform.translate(offset: Offset(0, 12 * (1 - t)), child: child),
+          ),
+          child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const BrandMark(size: 96, inverted: true),
-              const SizedBox(height: 24),
-              Text(
-                Env.appName,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 32,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.8,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
+              const BrandMark(size: 96),
+              const SizedBox(height: 26),
+              Text(Env.appName, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -0.6)),
+              const SizedBox(height: 6),
+              const Text(
                 'Trusted help, right at your door',
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.85),
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: TextStyle(color: AppColors.muted, fontSize: 15, fontWeight: FontWeight.w500),
               ),
+              const SizedBox(height: 40),
+              const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.4)),
             ],
           ),
-          Positioned(
-            bottom: 64,
-            child: SizedBox.square(
-              dimension: 22,
-              child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white.withValues(alpha: 0.8)),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

@@ -1,12 +1,56 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../error/failure.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
+import 'skeleton.dart';
 
 // ---------------------------------------------------------------------------
 // Buttons
 // ---------------------------------------------------------------------------
+
+/// Shrinks its child slightly while pressed, so taps feel physical.
+class Pressable extends StatefulWidget {
+  const Pressable({super.key, required this.child, this.enabled = true, this.scale = 0.97});
+  final Widget child;
+  final bool enabled;
+  final double scale;
+
+  @override
+  State<Pressable> createState() => _PressableState();
+}
+
+class _PressableState extends State<Pressable> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (widget.enabled && _down != v) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Listener(
+      onPointerDown: (_) => _set(true),
+      onPointerUp: (_) => _set(false),
+      onPointerCancel: (_) => _set(false),
+      child: AnimatedScale(
+        scale: _down ? widget.scale : 1,
+        duration: const Duration(milliseconds: 110),
+        curve: Curves.easeOut,
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// Runs [action] with a light tap haptic (null stays null so buttons still disable).
+VoidCallback? withHaptic(VoidCallback? action, {bool strong = false}) => action == null
+    ? null
+    : () {
+        strong ? HapticFeedback.mediumImpact() : HapticFeedback.selectionClick();
+        action();
+      };
 
 /// Full-width filled button (54 px, radius 14) with a loading state.
 class PrimaryButton extends StatelessWidget {
@@ -32,25 +76,43 @@ class PrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = foreground ?? Colors.white;
-    return SizedBox(
-      width: double.infinity,
-      height: height,
-      child: FilledButton(
-        onPressed: loading ? null : onPressed,
-        style: FilledButton.styleFrom(
-          backgroundColor: color ?? AppColors.iris,
-          foregroundColor: fg,
-          minimumSize: Size(64, height),
+    final enabled = !loading && onPressed != null;
+    return Pressable(
+      enabled: enabled,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: double.infinity,
+        height: height,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          // Soft coloured glow under the main action.
+          boxShadow: enabled
+              ? [
+                  BoxShadow(
+                    color: (color ?? AppColors.iris).withValues(alpha: 0.28),
+                    blurRadius: 18,
+                    offset: const Offset(0, 8),
+                  ),
+                ]
+              : const [],
         ),
-        child: loading
-            ? SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: fg))
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 8)],
-                  Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
-                ],
-              ),
+        child: FilledButton(
+          onPressed: loading ? null : withHaptic(onPressed, strong: true),
+          style: FilledButton.styleFrom(
+            backgroundColor: color ?? AppColors.iris,
+            foregroundColor: fg,
+            minimumSize: Size(64, height),
+          ),
+          child: loading
+              ? SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: fg))
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 8)],
+                    Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+                  ],
+                ),
+        ),
       ),
     );
   }
@@ -82,25 +144,28 @@ class SecondaryButton extends StatelessWidget {
     final border = color == null
         ? AppColors.line
         : (color == AppColors.coralText ? AppColors.coralLine : color!.withValues(alpha: 0.35));
-    return SizedBox(
-      width: double.infinity,
-      height: height,
-      child: OutlinedButton(
-        onPressed: loading ? null : onPressed,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: fg,
-          side: BorderSide(color: border, width: 1.5),
-          minimumSize: Size(64, height),
+    return Pressable(
+      enabled: !loading && onPressed != null,
+      child: SizedBox(
+        width: double.infinity,
+        height: height,
+        child: OutlinedButton(
+          onPressed: loading ? null : withHaptic(onPressed),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: fg,
+            side: BorderSide(color: border, width: 1.5),
+            minimumSize: Size(64, height),
+          ),
+          child: loading
+              ? SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: fg))
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 8)],
+                    Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+                  ],
+                ),
         ),
-        child: loading
-            ? SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: fg))
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 8)],
-                  Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
-                ],
-              ),
       ),
     );
   }
@@ -245,7 +310,7 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    final card = Material(
       color: color ?? Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radius),
@@ -255,10 +320,11 @@ class AppCard extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTap,
+        onTap: withHaptic(onTap),
         child: Padding(padding: padding ?? const EdgeInsets.all(AppSpacing.lg), child: child),
       ),
     );
+    return onTap == null ? card : Pressable(scale: 0.985, child: card);
   }
 }
 
@@ -492,7 +558,10 @@ class SegmentedTabs extends StatelessWidget {
                 selected: i == index,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () => onChanged(i),
+                  onTap: () {
+                    if (i != index) HapticFeedback.selectionClick();
+                    onChanged(i);
+                  },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
                     height: 40,
@@ -554,15 +623,18 @@ class AppNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
+    return DecoratedBox(
+      decoration: BoxDecoration(
         color: Colors.white,
-        border: Border(top: BorderSide(color: AppColors.line)),
+        border: const Border(top: BorderSide(color: AppColors.line)),
+        boxShadow: [
+          BoxShadow(color: AppColors.ink.withValues(alpha: 0.04), blurRadius: 16, offset: const Offset(0, -4)),
+        ],
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 68,
+          height: 70,
           child: Row(
             children: [
               for (var i = 0; i < items.length; i++)
@@ -572,33 +644,13 @@ class AppNavBar extends StatelessWidget {
                     selected: i == index,
                     label: items[i].label,
                     excludeSemantics: true,
-                    child: InkWell(
-                      onTap: () => onTap(i),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Badge(
-                            isLabelVisible: items[i].badge > 0,
-                            backgroundColor: AppColors.coral,
-                            textColor: AppColors.ink,
-                            label: Text('${items[i].badge}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                            child: Icon(
-                              i == index ? items[i].activeIcon : items[i].icon,
-                              color: i == index ? activeColor : AppColors.muted,
-                              size: 25,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            items[i].label,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: i == index ? FontWeight.w800 : FontWeight.w600,
-                              color: i == index ? activeColor : AppColors.muted,
-                            ),
-                          ),
-                        ],
-                      ),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        if (i != index) HapticFeedback.selectionClick();
+                        onTap(i);
+                      },
+                      child: _NavTab(item: items[i], active: i == index, color: activeColor),
                     ),
                   ),
                 ),
@@ -606,6 +658,66 @@ class AppNavBar extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _NavTab extends StatelessWidget {
+  const _NavTab({required this.item, required this.active, required this.color});
+  final NavItem item;
+  final bool active;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    const curve = Curves.easeOutCubic;
+    const duration = Duration(milliseconds: 240);
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        // Soft pill that grows behind the active icon.
+        AnimatedContainer(
+          duration: duration,
+          curve: curve,
+          width: active ? 58 : 40,
+          height: 32,
+          decoration: BoxDecoration(
+            color: active ? color.withValues(alpha: 0.11) : Colors.transparent,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Center(
+            child: Badge(
+              isLabelVisible: item.badge > 0,
+              backgroundColor: AppColors.coral,
+              textColor: AppColors.ink,
+              label: Text('${item.badge}', style: const TextStyle(fontWeight: FontWeight.w800)),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 180),
+                transitionBuilder: (child, a) =>
+                    ScaleTransition(scale: Tween(begin: 0.8, end: 1.0).animate(a), child: child),
+                child: Icon(
+                  active ? item.activeIcon : item.icon,
+                  key: ValueKey(active),
+                  color: active ? color : AppColors.muted,
+                  size: 24,
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        AnimatedDefaultTextStyle(
+          duration: duration,
+          curve: curve,
+          style: TextStyle(
+            fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+            fontSize: 12,
+            fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+            color: active ? color : AppColors.muted,
+          ),
+          child: Text(item.label),
+        ),
+      ],
     );
   }
 }
@@ -727,10 +839,15 @@ class ErrorView extends StatelessWidget {
 }
 
 class LoadingView extends StatelessWidget {
-  const LoadingView({super.key});
+  const LoadingView({super.key}) : cards = 0;
+
+  /// Shimmering placeholder cards instead of a spinner (lists: home, bookings, jobs).
+  const LoadingView.cards({super.key, this.cards = 4});
+  final int cards;
 
   @override
-  Widget build(BuildContext context) => const Center(child: CircularProgressIndicator());
+  Widget build(BuildContext context) =>
+      cards > 0 ? SkeletonCards(count: cards) : const Center(child: CircularProgressIndicator());
 }
 
 /// Inline coral banner for form-level errors.

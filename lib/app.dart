@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -16,7 +17,23 @@ class CustomerApp extends ConsumerWidget {
       // The HomeServe design is a single light theme (Iris / Coral / Mint on Mist).
       theme: AppTheme.light(),
       themeMode: ThemeMode.light,
+      scrollBehavior: const _SoftScroll(),
       routerConfig: ref.watch(appRouterProvider),
     );
   }
+}
+
+/// Gentle bounce at the ends of every list, no glow, and mouse drag on web/desktop.
+class _SoftScroll extends MaterialScrollBehavior {
+  const _SoftScroll();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
+
+  @override
+  Widget buildOverscrollIndicator(BuildContext context, Widget child, ScrollableDetails details) => child;
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => {...super.dragDevices, PointerDeviceKind.mouse};
 }

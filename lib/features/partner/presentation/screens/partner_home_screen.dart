@@ -39,7 +39,7 @@ class PartnerHomeScreen extends ConsumerWidget {
 
     return Scaffold(
       body: profile.when(
-        loading: () => const LoadingView(),
+        loading: () => const LoadingView.cards(),
         error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(partnerProfileProvider)),
         data: (p) => RefreshIndicator(
           onRefresh: () => _refresh(ref),

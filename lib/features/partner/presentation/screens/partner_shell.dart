@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/common.dart';
+import '../../../../core/widgets/shell_back.dart';
 import '../providers/partner_providers.dart';
 
 /// Partner bottom navigation (Ink accent = "partner mode"). Also keeps the
@@ -60,18 +61,21 @@ class _PartnerShellState extends ConsumerState<PartnerShell> with WidgetsBinding
   Widget build(BuildContext context) {
     final newOffers = ref.watch(pendingOffersProvider).value?.length ?? 0;
     final shell = widget.shell;
-    return Scaffold(
-      body: shell,
-      bottomNavigationBar: AppNavBar(
-        activeColor: AppColors.ink,
-        index: shell.currentIndex,
-        onTap: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
-        items: [
-          const NavItem(Icons.dashboard_outlined, Icons.dashboard_rounded, 'Home'),
-          NavItem(Icons.work_outline_rounded, Icons.work_rounded, 'Jobs', badge: newOffers),
-          const NavItem(Icons.handyman_outlined, Icons.handyman_rounded, 'Services'),
-          const NavItem(Icons.person_outline_rounded, Icons.person_rounded, 'Account'),
-        ],
+    return ShellBackHandler(
+      shell: shell,
+      child: Scaffold(
+        body: shell,
+        bottomNavigationBar: AppNavBar(
+          activeColor: AppColors.ink,
+          index: shell.currentIndex,
+          onTap: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+          items: [
+            const NavItem(Icons.dashboard_outlined, Icons.dashboard_rounded, 'Home'),
+            NavItem(Icons.work_outline_rounded, Icons.work_rounded, 'Jobs', badge: newOffers),
+            const NavItem(Icons.handyman_outlined, Icons.handyman_rounded, 'Services'),
+            const NavItem(Icons.person_outline_rounded, Icons.person_rounded, 'Account'),
+          ],
+        ),
       ),
     );
   }

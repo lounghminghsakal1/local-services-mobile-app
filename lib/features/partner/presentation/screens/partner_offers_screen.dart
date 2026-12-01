@@ -97,7 +97,7 @@ class _PartnerOffersScreenState extends ConsumerState<PartnerOffersScreen> {
           Expanded(
             child: shown.when(
               skipLoadingOnRefresh: true,
-              loading: () => const LoadingView(),
+              loading: () => const LoadingView.cards(),
               error: (e, _) => ErrorView(
                 error: e,
                 onRetry: () => ref.invalidate(_tab == 0 ? pendingOffersProvider : allOffersProvider),

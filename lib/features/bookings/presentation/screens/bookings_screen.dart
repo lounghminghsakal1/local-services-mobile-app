@@ -69,7 +69,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
           Expanded(
             child: bookings.when(
               skipLoadingOnRefresh: true,
-              loading: () => const LoadingView(),
+              loading: () => const LoadingView.cards(),
               error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(bookingsProvider)),
               data: (_) => RefreshIndicator(
                 onRefresh: _refresh,

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -83,14 +84,15 @@ abstract final class AppTheme {
       outlineVariant: AppColors.line,
     );
 
-    final base = GoogleFonts.plusJakartaSansTextTheme(ThemeData(brightness: Brightness.light).textTheme)
+    // Figtree: round, friendly and very readable at small sizes.
+    final base = GoogleFonts.figtreeTextTheme(ThemeData(brightness: Brightness.light).textTheme)
         .apply(bodyColor: AppColors.ink, displayColor: AppColors.ink);
 
     final text = base.copyWith(
-      headlineLarge: base.headlineLarge?.copyWith(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -0.8),
-      headlineMedium: base.headlineMedium?.copyWith(fontSize: 28, fontWeight: FontWeight.w800, letterSpacing: -0.7),
-      headlineSmall: base.headlineSmall?.copyWith(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.5),
-      titleLarge: base.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -0.3),
+      headlineLarge: base.headlineLarge?.copyWith(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -0.6),
+      headlineMedium: base.headlineMedium?.copyWith(fontSize: 28, fontWeight: FontWeight.w800, letterSpacing: -0.5),
+      headlineSmall: base.headlineSmall?.copyWith(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.4),
+      titleLarge: base.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -0.2),
       titleMedium: base.titleMedium?.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
       titleSmall: base.titleSmall?.copyWith(fontSize: 15, fontWeight: FontWeight.w700),
       bodyLarge: base.bodyLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w500, height: 1.5),
@@ -113,7 +115,15 @@ abstract final class AppTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.mist,
       textTheme: text,
+      fontFamily: text.bodyMedium?.fontFamily,
       splashFactory: InkSparkle.splashFactory,
+      // Smooth, platform-feel page changes (Android: fade forward + predictive back; iOS: swipe back).
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        },
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.mist,
         foregroundColor: AppColors.ink,
