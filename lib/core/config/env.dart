@@ -2,7 +2,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 /// Runtime configuration read from the `.env` asset.
 abstract final class Env {
-  static const _fallbackBaseUrl = 'http://localhost:3000';
+  static const _fallbackBaseUrl = 'http://192.168.0.111:3000';
 
   static Future<void> load() async {
     try {
